@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Sains Method</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    min-height:100vh;font-family:monospace;
+    background:#1a1210;
+    background-image:
+      radial-gradient(ellipse at 20% 80%, #7a3010 0%, transparent 55%),
+      radial-gradient(ellipse at 80% 20%, #4a1a05 0%, transparent 55%);
+    display:flex;align-items:center;justify-content:center;padding:2rem 1rem;
+  }
+  .card{
+    background:rgba(60,35,25,0.55);backdrop-filter:blur(16px);
+    border:1px solid rgba(255,255,255,0.08);border-radius:20px;
+    padding:1.5rem;width:100%;max-width:520px;
+  }
+  .header{display:flex;align-items:center;gap:12px;margin-bottom:1.5rem}
+  .logo{
+    width:42px;height:42px;border-radius:10px;background:#e07b30;
+    display:flex;align-items:center;justify-content:center;
+    font-weight:700;font-size:20px;color:#fff;flex-shrink:0;
+  }
+  .title{color:#f0e8e0;font-weight:700;font-size:16px}
+  .sub{color:#a08878;font-size:10px;letter-spacing:2px;margin-top:2px}
+  label{color:#a08878;font-size:10px;letter-spacing:2px;display:block;margin-bottom:6px}
+  input[type=text],input[type=password]{
+    width:100%;background:rgba(255,255,255,0.07);
+    border:1px solid rgba(255,255,255,0.08);border-radius:10px;
+    padding:10px 14px;color:#f0e8e0;font-size:14px;
+    outline:none;font-family:monospace;
+  }
+  .count{color:#a08878;font-size:10px;text-align:right;margin-top:4px}
+  .err{color:#e07060;font-size:11px;margin-top:6px;min-height:16px}
+  .btn{
+    width:100%;background:rgba(255,255,255,0.10);
+    border:1px solid rgba(255,255,255,0.08);border-radius:10px;
+    color:#f0e8e0;padding:9px 18px;cursor:pointer;font-size:13px;
+    font-family:monospace;letter-spacing:1px;margin-top:12px;transition:background .2s;
+  }
+  .btn.active{background:rgba(255,165,80,0.35)}
+  .btn:hover{background:rgba(255,255,255,0.15)}
+  .divider{border-top:1px solid rgba(255,255,255,0.08);margin:1.5rem 0}
+  .bc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+  .bc-card{
+    background:rgba(255,255,255,0.06);border-radius:10px;padding:8px;
+    border:1px solid rgba(255,255,255,0.08);
+    display:flex;flex-direction:column;align-items:center;gap:4px;
+  }
+  .bc-num{color:#a08878;font-size:9px;letter-spacing:1px}
+  .bc-code{color:#f0e8e0;font-size:8px;word-break:break-all;text-align:center}
+  .dl-btn{
+    width:100%;background:rgba(224,123,48,0.2);
+    border:1px solid rgba(224,123,48,0.5);border-radius:10px;
+    color:#e07b30;padding:9px 18px;cursor:pointer;font-size:12px;
+    font-family:monospace;letter-spacing:1px;margin-top:12px;
+  }
+  .dl-btn:hover{background:rgba(224,123,48,0.35)}
+  #results{display:none}
+  #loginScreen{display:flex;flex-direction:column;gap:12px}
+  #mainScreen{display:none}
+  .pw-wrap{position:relative}
+  .pw-wrap input{padding-right:40px}
+  .pw-toggle{
+    position:absolute;right:12px;top:50%;transform:translateY(-50%);
+    background:none;border:none;color:#a08878;cursor:pointer;font-size:12px;font-family:monospace;
+  }
+  .login-btn{
+    width:100%;background:rgba(224,123,48,0.3);
+    border:1px solid rgba(224,123,48,0.5);border-radius:10px;
+    color:#f0e8e0;padding:10px;cursor:pointer;font-size:13px;
+    font-family:monospace;letter-spacing:2px;margin-top:4px;
+  }
+  .login-btn:hover{background:rgba(224,123,48,0.5)}
+  .pw-hint{color:#a08878;font-size:9px;text-align:center;margin-top:4px}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="header">
+    <div class="logo">S</div>
+    <div>
+      <div class="title">Sains Method</div>
+      <div class="sub">PRIVATE GENERATOR</div>
+    </div>
+  </div>
+
+  <div id="loginScreen">
+    <label>ACCESS PASSWORD</label>
+    <div class="pw-wrap">
+      <input type="password" id="pwInput" placeholder="Enter your password" onkeydown="if(event.key==='Enter')login()"/>
+      <button class="pw-toggle" onclick="togglePw()">SHOW</button>
+    </div>
+    <div class="err" id="loginErr"></div>
+    <button class="login-btn" onclick="login()">ENTER</button>
+    <div class="pw-hint">Access restricted — authorised users only</div>
+  </div>
+
+  <div id="mainScreen">
+    <label>PRODUCT BARCODE (13 DIGITS)</label>
+    <input type="text" id="barcodeInput" placeholder="Enter 13-digit EAN barcode" maxlength="13"/>
+    <div class="count"><span id="charCount">0</span>/13</div>
+    <div class="err" id="errMsg"></div>
+    <button class="btn" id="genBtn" onclick="generate()">GENERATE 9 BARCODES</button>
+    <div id="results">
+      <div class="divider"></div>
+      <label>GENERATED BARCODES — 91 + BARCODE + 000000 + (1–9)</label>
+      <div class="bc-grid" id="bcGrid"></div>
+      <button class="dl-btn" onclick="downloadAll()">↓ DOWNLOAD ALL AS PNG</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const PASSWORDS = new Set([
+"Xk7#mQ2nPzYw","Bv3$hR9sLtFe","Nq8@jW5cKmAx","Tz2!dS6uHpVb","Wy4#fE3rJnCk",
+"Lm9$gT7vBsQz","Rc5@hN2xPeAw","Jk6!mY4fLtVn","Hb3#sW8qRzCx","Qd7$nE5pKmJy",
+"Vt2@gF9rBsLw","Xm4!hT6cNqAk","Bz8#jS3vPeYn","Nw5$fR7xLtCb","Tk9@dM2qHsVz",
+"Yp3!gW6nBrJx","Lc7#mE4fQzAw","Rc2$hT8vKsPn","Jb6@sN5xLtYk","Hq9!dF3rVmCz",
+"Qw4#gS7pBnJe","Vk2$mT6fRsAx","Xn8@hY3cLqPb","Bz5!jW9vNtCw","Nr7#fE4xKmYk",
+"Ts3$dS6qHpVn","Ym8@gT2rBsLz","Lx4!mN7fQzAw","Rc9#hW5vKsPe","Jb3$sE8xLtYn",
+"Hq6@dF4rVmCk","Qw2!gS9pBnJz","Vk7#mT3fRsAb","Xn5$hY6cLqPw","Bz8@jW2vNtCx",
+"Nr4!fE7xKmYs","Ts9#dS3qHpVk","Ym5$gT8rBsLn","Lx2@mN4fQzAe","Rc6!hW9vKsPz",
+"Jb7#sE3xLtYw","Hq5$dF8rVmCb","Qw9@gS2pBnJk","Vk4!mT7fRsAn","Xn6#hY5cLqPx",
+"Bz3$jW8vNtCs","Nr2@fE4xKmYp","Ts7!dS9qHpVe","Ym3#gT5rBsLk","Lx8$mN2fQzAz",
+"Rc4@hW6vKsPw","Jb9!sE7xLtYb","Hq2#dF3rVmCn","Qw5$gS8pBnJs","Vk9@mT4fRsAk",
+"Xn3!hY7cLqPe","Bz6#jW5vNtCz","Nr8$fE2xKmYw","Ts4@dS7qHpVx","Ym9!gT3rBsLb",
+"Lx5#mN8fQzAn","Rc7$hW4vKsPk","Jb2@sE9xLtYs","Hq8!dF6rVmCw","Qw3#gS4pBnJe",
+"Vk6$mT2fRsAz","Xn9@hY8cLqPk","Bz4!jW3vNtCn","Nr7#fE9xKmYb","Ts2$dS5qHpVw",
+"Ym6@gT8rBsLx","Lx3!mN7fQzAs","Rc8#hW2vKsPe","Jb4$sE6xLtYz","Hq9@dF5rVmCk",
+"Qw7!gS3pBnJw","Vk5#mT8fRsAn","Xn2$hY4cLqPb","Bz9@jW7vNtCk","Nr3!fE5xKmYs",
+"Ts8#dS2qHpVz","Ym4$gT6rBsLe","Lx9@mN3fQzAw","Rc5!hW8vKsPx","Jb7#sE4xLtYn",
+"Hq3$dF9rVmCb","Qw8@gS6pBnJk","Vk4!mT3fRsAz","Xn7#hY2cLqPs","Bz5$jW8vNtCw",
+"Nr9@fE6xKmYe","Ts3!dS7qHpVn","Ym8#gT4rBsLk","Lx2$mN9fQzAx","Rc6@hW5vKsPb",
+"Jb3!sE8xLtYw","Hq7#dF4rVmCz","Qw5$gS9pBnJn","Vk8@mT6fRsAe","Xn4!hY3cLqPk",
+"Bz2#jW7vNtCs","Nr6$fE4xKmYw","Ts9@dS8qHpVb","Ym5!gT3rBsLz","Lx7#mN6fQzAn",
+"Rc4$hW9vKsPw","Jb8@sE5xLtYk","Hq2!dF7rVmCx","Qw6#gS3pBnJb","Vk9$mT5fRsAs",
+"Xn3@hY8cLqPe","Bz7!jW4vNtCn","Nr5#fE2xKmYk","Ts6$dS9qHpVw","Ym2@gT7rBsLx",
+"Lx8!mN5fQzAb","Rc3#hW6vKsPz","Jb9$sE4xLtYs","Hq6@dF2rVmCe","Qw4!gS7pBnJw",
+"Vk7#mT9fRsAk","Xn5$hY6cLqPn","Bz3@jW2vNtCz","Nr8!fE7xKmYb","Ts4#dS5qHpVx",
+"Ym9$gT2rBsLw","Lx6@mN8fQzAs","Rc7!hW4vKsPe","Jb5#sE3xLtYn","Hq8$dF9rVmCk",
+"Qw2@gS5pBnJz","Vk6!mT4fRsAw","Xn9#hY7cLqPb","Bz4$jW6vNtCx","Nr2@fE8xKmYs",
+"Ts7!dS3qHpVe","Ym3#gT9rBsLn","Lx5$mN4fQzAk","Rc8@hW7vKsPz","Jb2!sE6xLtYw",
+"Hq4#dF3rVmCb","Qw9$gS8pBnJn","Vk3@mT2fRsAx","Xn6!hY5cLqPw","Bz8#jW9vNtCe",
+"Nr4$fE3xKmYk","Ts2@dS6qHpVn","Ym7!gT5rBsLz","Lx3#mN2fQzAw","Rc9$hW8vKsPb",
+"Jb6@sE7xLtYk","Hq5!dF4rVmCs","Qw3#gS2pBnJe","Vk8$mT7fRsAz","Xn4@hY9cLqPn",
+"Bz6!jW3vNtCw","Nr9#fE5xKmYx","Ts5$dS8qHpVk","Ym4@gT6rBsLb","Lx7!mN3fQzAs",
+"Rc2#hW5vKsPe","Jb8$sE9xLtYz","Hq3@dF6rVmCw","Qw7!gS4pBnJk","Vk5#mT8fRsAn",
+"Xn2$hY3cLqPb","Bz9@jW7vNtCk","Nr3!fE6xKmYs","Ts8#dS4qHpVw","Ym6$gT9rBsLx",
+"Lx4@mN7fQzAe","Rc3!hW2vKsPn","Jb7#sE5xLtYb","Hq9$dF8rVmCz","Qw4@gS6pBnJw",
+"Vk2!mT3fRsAk","Xn8#hY4cLqPs","Bz5$jW9vNtCn","Nr7@fE2xKmYw","Ts3!dS7qHpVb",
+"Ym8#gT4rBsLe","Lx9$mN6fQzAz","Rc5@hW3vKsPw","Jb4!sE8xLtYx","Hq7#dF5rVmCn",
+"Qw8$gS3pBnJb","Vk4@mT9fRsAs","Xn7!hY6cLqPe","Bz3#jW5vNtCk","Nr6$fE9xKmYz",
+"Ts4@dS2qHpVw","Ym2!gT7rBsLn","Lx8#mN5fQzAk","Rc6$hW9vKsPx","Jb3@sE4xLtYs",
+"Hq5!dF7rVmCb","Qw9#gS5pBnJe","Vk3$mT6fRsAw","Xn5@hY2cLqPz","Bz7!jW8vNtCb",
+"Nr4#fE6xKmYn","Ts9$dS3qHpVk","Ym5@gT8rBsLw","Lx2!mN4fQzAx","Rc7#hW6vKsPe",
+"Jb9$sE3xLtYn","Hq4@dF2rVmCw","Qw6!gS9pBnJz","Vk8#mT5fRsAb","Xn3$hY7cLqPk",
+"Bz6@jW4vNtCs","Nr8!fE3xKmYw","Ts2#dS9qHpVx","Ym7$gT5rBsLb","Lx3@mN8fQzAn",
+"Rc4!hW7vKsPz","Jb8#sE6xLtYw","Hq2$dF4rVmCk","Qw5@gS7pBnJn","Vk9!mT2fRsAs",
+"Xn4#hY8cLqPe","Bz2$jW6vNtCw","Nr5@fE4xKmYk","Ts7!dS8qHpVn","Ym3#gT2rBsLz",
+"Lx6$mN9fQzAw","Rc8@hW5vKsPb","Jb2!sE7xLtYk","Hq9#dF3rVmCx","Qw3$gS8pBnJs",
+"Vk7@mT4fRsAe","Xn6!hY3cLqPw","Bz4#jW9vNtCn","Nr2$fE7xKmYb","Ts6@dS4qHpVw",
+"Ym8!gT9rBsLx","Lx5#mN3fQzAk","Rc9$hW8vKsPz","Jb5@sE4xLtYn","Hq7!dF6rVmCb",
+"Qw4#gS2pBnJw","Vk6$mT9fRsAz","Xn8@hY5cLqPs","Bz3!jW7vNtCe","Nr9#fE4xKmYw",
+"Ts5$dS6qHpVk","Ym4@gT3rBsLn","Lx7!mN8fQzAb","Rc3#hW4vKsPw","Jb6$sE9xLtYs",
+"Hq8@dF5rVmCe","Qw2!gS6pBnJk","Vk5#mT3fRsAw","Xn9$hY7cLqPb","Bz7@jW2vNtCx",
+"Nr3!fE8xKmYs","Ts8#dS5qHpVe","Ym6$gT4rBsLk","Lx4@mN7fQzAz","Rc2!hW9vKsPn",
+"Jb7#sE3xLtYw","Hq5$dF8rVmCz","Qw9@gS4pBnJe","Vk3!mT7fRsAk","Xn5#hY4cLqPn",
+"Bz8$jW6vNtCw","Nr6@fE3xKmYx","Ts3!dS9qHpVb","Ym9#gT7rBsLw","Lx5$mN2fQzAs",
+"Rc6@hW8vKsPe","Jb4!sE5xLtYz","Hq3#dF9rVmCw","Qw8$gS3pBnJn","Vk4@mT6fRsAb",
+"Xn2!hY9cLqPk","Bz5#jW4vNtCs","Nr8$fE6xKmYe","Ts4@dS7qHpVw","Ym2!gT5rBsLx",
+"Lx9#mN6fQzAn","Rc7$hW3vKsPk","Jb3@sE8xLtYb","Hq6!dF4rVmCz","Qw5#gS9pBnJw",
+"Vk8$mT2fRsAs","Xn4@hY6cLqPe","Bz9!jW5vNtCn","Nr4#fE7xKmYw","Ts6$dS3qHpVx",
+"Ym7@gT8rBsLb","Lx3!mN5fQzAw","Rc5#hW7vKsPz","Jb9$sE2xLtYk","Hq4@dF6rVmCs",
+"Qw7!gS5pBnJe","Vk2#mT8fRsAz","Xn6$hY3cLqPw","Bz4@jW9vNtCk","Nr7!fE5xKmYb",
+"Ts2#dS8qHpVn","Ym5$gT3rBsLe","Lx8@mN4fQzAk","Rc4!hW6vKsPw","Jb7#sE9xLtYx",
+"Hq9$dF3rVmCn","Qw3@gS7pBnJb","Vk6!mT5fRsAw","Xn8#hY2cLqPs","Bz2$jW7vNtCe",
+"Nr5@fE9xKmYz","Ts9!dS4qHpVk","Ym3#gT6rBsLw","Lx7$mN9fQzAx","Rc8@hW2vKsPb",
+"Jb5!sE7xLtYn","Hq2#dF5rVmCw","Qw6$gS8pBnJk","Vk9@mT3fRsAe","Xn3!hY7cLqPz",
+"Bz6#jW5vNtCb","Nr2$fE4xKmYw","Ts7@dS9qHpVs","Ym8!gT2rBsLn","Lx4#mN7fQzAk",
+"Rc9$hW5vKsPe","Jb2@sE6xLtYw","Hq7!dF9rVmCx","Qw4#gS3pBnJz","Vk5$mT8fRsAn",
+"Xn7@hY4cLqPb","Bz3!jW8vNtCw","Nr9#fE6xKmYk","Ts5$dS2qHpVe","Ym4@gT9rBsLz",
+"Lx6!mN3fQzAw","Rc3#hW8vKsPx","Jb8$sE4xLtYs","Hq5@dF7rVmCb","Qw2!gS9pBnJn",
+"Vk7#mT4fRsAw","Xn5$hY8cLqPe","Bz9@jW3vNtCk","Nr3!fE5xKmYs","Ts8#dS7qHpVw",
+"Ym6$gT4rBsLx","Lx2@mN9fQzAb","Rc5!hW3vKsPz","Jb4#sE7xLtYn","Hq8$dF2rVmCw",
+"Qw9@gS6pBnJk","Vk3!mT5fRsAs","Xn6#hY9cLqPw","Bz4$jW7vNtCn","Nr8@fE3xKmYw",
+"Ts3!dS5qHpVb","Ym7#gT8rBsLe","Lx5$mN4fQzAz","Rc7@hW9vKsPw","Jb3!sE5xLtYk",
+"Hq6#dF8rVmCz","Qw5$gS2pBnJe","Vk8@mT7fRsAk","Xn4!hY5cLqPn","Bz7#jW2vNtCs",
+"Nr5$fE8xKmYw","Ts4@dS6qHpVx","Ym2!gT3rBsLb","Lx9#mN8fQzAs","Rc6$hW4vKsPe",
+"Jb9@sE3xLtYw","Hq3!dF7rVmCk","Qw8#gS5pBnJz","Vk4$mT9fRsAw","Xn2@hY6cLqPb",
+"Bz5!jW4vNtCx","Nr7#fE9xKmYe","Ts6$dS3qHpVn","Ym5@gT7rBsLk","Lx3!mN6fQzAw",
+"Rc8#hW5vKsPb","Jb6$sE9xLtYz","Hq4@dF3rVmCn","Qw7!gS8pBnJw","Vk2#mT6fRsAx",
+"Xn9$hY3cLqPs","Bz6@jW8vNtCe","Nr4!fE7xKmYk","Ts2#dS4qHpVw","Ym9$gT5rBsLz",
+"Lx7@mN3fQzAn","Rc4!hW8vKsPw","Jb2#sE6xLtYb","Hq9$dF4rVmCw","Qw3@gS7pBnJs",
+"Vk6!mT2fRsAe","Xn8#hY7cLqPk","Bz3$jW5vNtCw","Nr6@fE2xKmYx","Ts8!dS9qHpVk",
+"Ym3#gT4rBsLw","Lx5$mN7fQzAk","Rc9@hW3vKsPz","Jb7!sE8xLtYn","Hq2#dF6rVmCb",
+"Qw5$gS4pBnJe","Vk9@mT8fRsAw","Xn3!hY5cLqPz","Bz8#jW6vNtCn","Nr2$fE9xKmYw",
+"Ts7@dS5qHpVb","Ym8!gT6rBsLx","Lx4#mN2fQzAs","Rc3$hW7vKsPe","Jb5@sE4xLtYw",
+"Hq7!dF9rVmCz","Qw4#gS6pBnJk","Vk5$mT3fRsAb","Xn7@hY8cLqPe","Bz4!jW9vNtCk",
+"Nr9#fE5xKmYs","Ts3$dS8qHpVw","Ym4@gT2rBsLn","Lx8!mN9fQzAw","Rc6#hW4vKsPx",
+"Jb3$sE7xLtYk","Hq5@dF5rVmCs","Qw9!gS3pBnJb","Vk7#mT6fRsAz","Xn5$hY4cLqPw",
+"Bz2@jW7vNtCb","Nr8!fE4xKmYe","Ts5#dS6qHpVn","Ym6$gT9rBsLk","Lx2@mN5fQzAz",
+"Rc7!hW8vKsPw","Jb9#sE3xLtYs","Hq4$dF7rVmCw","Qw6@gS9pBnJn","Vk3!mT4fRsAk",
+"Xn8#hY6cLqPb","Bz5$jW3vNtCw","Nr3@fE8xKmYk","Ts9!dS4qHpVx","Ym7#gT5rBsLb",
+"Lx6$mN8fQzAn","Rc5@hW2vKsPe","Jb4!sE9xLtYz","Hq8#dF6rVmCw","Qw2$gS4pBnJw",
+"Vk6@mT7fRsAs","Xn4!hY2cLqPk","Bz9#jW8vNtCe","Nr5$fE6xKmYw","Ts4@dS7qHpVs",
+"Ym2!gT8rBsLz","Lx9#mN4fQzAw","Rc8$hW6vKsPb","Jb6@sE5xLtYn","Hq3!dF8rVmCk",
+"Qw7#gS2pBnJz","Vk4$mT9fRsAw","Xn6@hY7cLqPs","Bz7!jW4vNtCn","Nr4#fE3xKmYb",
+"Ts6$dS8qHpVe","Ym5@gT3rBsLw","Lx3!mN7fQzAk","Rc4#hW9vKsPz","Jb8$sE6xLtYw",
+"Hq6@dF4rVmCx","Qw5!gS8pBnJe","Vk8#mT3fRsAn","Xn2$hY9cLqPb","Bz6@jW5vNtCk",
+"Nr7!fE8xKmYs","Ts2#dS3qHpVw","Ym9$gT6rBsLx","Lx7@mN5fQzAb","Rc2!hW4vKsPe",
+"Jb5#sE8xLtYw","Hq9$dF3rVmCz","Qw3@gS7pBnJk","Vk7!mT5fRsAs","Xn5#hY3cLqPe",
+"Bz4$jW9vNtCw","Nr8@fE7xKmYn","Ts7!dS4qHpVk","Ym3#gT9rBsLe","Lx5$mN6fQzAz",
+"Rc9@hW7vKsPw","Jb2!sE3xLtYb","Hq7#dF5rVmCn","Qw8$gS6pBnJw","Vk2@mT8fRsAk",
+"Xn9!hY4cLqPz","Bz3#jW7vNtCb","Nr6$fE5xKmYw","Ts5@dS9qHpVn","Ym8!gT4rBsLk",
+"Lx4#mN3fQzAs","Rc6$hW8vKsPe","Jb9@sE7xLtYx","Hq5!dF2rVmCw","Qw4#gS9pBnJb",
+"Vk9$mT6fRsAz","Xn7@hY5cLqPw","Bz5!jW3vNtCx","Nr2#fE9xKmYk","Ts8$dS6qHpVb",
+"Ym6@gT7rBsLz","Lx8!mN4fQzAw","Rc3#hW5vKsPx","Jb4$sE2xLtYn","Hq2@dF9rVmCk",
+"Qw6!gS5pBnJe","Vk5#mT4fRsAw","Xn3$hY8cLqPn","Bz8@jW6vNtCs","Nr4!fE2xKmYw",
+"Ts3#dS7qHpVe","Ym4$gT5rBsLx","Lx9@mN8fQzAk","Rc7!hW3vKsPz","Jb6#sE9xLtYw",
+"Hq8$dF7rVmCb","Qw2@gS3pBnJn","Vk6!mT2fRsAs","Xn4#hY9cLqPe","Bz7$jW5vNtCw",
+"Nr9@fE8xKmYx","Ts4!dS3qHpVk","Ym7#gT6rBsLn","Lx2$mN5fQzAw","Rc5@hW9vKsPb",
+"Jb3!sE4xLtYz","Hq6#dF8rVmCw","Qw9$gS7pBnJk","Vk3@mT5fRsAe","Xn8!hY2cLqPb",
+"Bz4#jW9vNtCk","Nr7$fE6xKmYs","Ts6@dS4qHpVw","Ym5!gT8rBsLb","Lx7#mN2fQzAn",
+"Rc4$hW6vKsPe","Jb8@sE3xLtYw","Hq3!dF5rVmCz","Qw7#gS9pBnJw","Vk5$mT7fRsAk",
+"Xn6@hY4cLqPs","Bz2!jW8vNtCn","Nr5#fE3xKmYb","Ts9$dS7qHpVx","Ym2@gT4rBsLw",
+"Lx6!mN9fQzAs","Rc8#hW5vKsPw","Jb5$sE8xLtYk","Hq4@dF6rVmCx","Qw8!gS4pBnJz",
+"Vk2#mT9fRsAw","Xn7$hY6cLqPb","Bz9@jW3vNtCe","Nr3!fE7xKmYw","Ts5#dS8qHpVn",
+"Ym9$gT3rBsLk","Lx3@mN6fQzAz","Rc6!hW4vKsPx","Jb2#sE7xLtYs","Hq9$dF2rVmCw",
+"Qw5@gS8pBnJe","Vk8!mT3fRsAb","Xn4#hY7cLqPw","Bz6$jW5vNtCk","Nr8@fE4xKmYe",
+"Ts2!dS9qHpVw","Ym7#gT8rBsLz","Lx5$mN3fQzAw","Rc9@hW6vKsPe","Jb7!sE5xLtYn",
+"Hq2#dF9rVmCb","Qw6$gS3pBnJk","Vk4@mT8fRsAs","Xn9!hY5cLqPz","Bz3#jW6vNtCw",
+"Nr6$fE9xKmYk","Ts7@dS2qHpVb","Ym4!gT6rBsLx","Lx8#mN7fQzAk","Rc3$hW9vKsPz",
+"Jb9@sE6xLtYw","Hq7!dF4rVmCn","Qw4#gS8pBnJb","Vk6$mT5fRsAw","Xn2@hY3cLqPk",
+"Bz7!jW9vNtCs","Nr4#fE8xKmYw","Ts8$dS5qHpVe","Ym6@gT2rBsLn","Lx4!mN8fQzAb",
+"Rc7#hW3vKsPw","Jb5$sE9xLtYb","Hq8@dF7rVmCz","Qw3!gS5pBnJw","Vk7#mT4fRsAn",
+"Xn5$hY8cLqPe","Bz4@jW7vNtCb","Nr9!fE5xKmYs","Ts3#dS6qHpVk","Ym8$gT9rBsLw",
+"Lx6@mN4fQzAs","Rc5!hW8vKsPe","Jb3#sE5xLtYz","Hq5$dF3rVmCw","Qw9@gS6pBnJn",
+"Vk3!mT7fRsAk","Xn6#hY2cLqPw","Bz8$jW4vNtCx","Nr2@fE6xKmYb","Ts6!dS9qHpVw",
+"Ym3#gT5rBsLx","Lx9$mN7fQzAn","Rc8@hW4vKsPb","Jb4!sE3xLtYw","Hq6#dF8rVmCs",
+"Qw7$gS2pBnJe","Vk5@mT9fRsAz","Xn8!hY6cLqPb","Bz5#jW3vNtCe","Nr7$fE4xKmYw",
+"Ts4@dS8qHpVx","Ym5!gT7rBsLb","Lx2#mN5fQzAw","Rc4$hW7vKsPz","Jb6@sE8xLtYk",
+"Hq3!dF4rVmCn","Qw8#gS9pBnJw","Vk4$mT6fRsAs","Xn3@hY9cLqPs","Bz9!jW7vNtCw",
+"Nr5#fE3xKmYk","Ts9$dS5qHpVn","Ym2@gT8rBsLe","Lx7!mN6fQzAk","Rc2#hW9vKsPw",
+"Jb8$sE4xLtYn","Hq4@dF5rVmCb","Qw2!gS7pBnJz","Vk9#mT3fRsAw","Xn4$hY7cLqPn",
+"Bz6@jW2vNtCk","Nr8!fE9xKmYs","Ts7#dS3qHpVb","Ym9$gT6rBsLz","Lx5@mN4fQzAx",
+"Rc6!hW7vKsPe","Jb2#sE9xLtYw","Hq9$dF6rVmCk","Qw5@gS4pBnJe","Vk8!mT2fRsAb",
+"Xn7#hY8cLqPw","Bz3$jW5vNtCn","Nr4@fE7xKmYe","Ts2!dS4qHpVk","Ym7#gT3rBsLw",
+"Lx3$mN9fQzAs","Rc9@hW6vKsPx","Jb7!sE2xLtYb","Hq5#dF9rVmCz","Qw3$gS8pBnJk",
+"Vk6@mT7fRsAn","Xn5!hY4cLqPb","Bz8#jW9vNtCw","Nr6$fE5xKmYk","Ts5@dS7qHpVw",
+"Ym4!gT9rBsLx","Lx8#mN3fQzAb","Rc3$hW5vKsPe","Jb9@sE7xLtYz","Hq7!dF3rVmCw",
+"Qw4#gS9pBnJn","Vk2$mT8fRsAs","Xn9@hY3cLqPe","Bz4!jW6vNtCk","Nr2#fE8xKmYw",
+"Ts8$dS4qHpVs","Ym6@gT7rBsLn","Lx4!mN2fQzAz","Rc7#hW8vKsPw","Jb5$sE3xLtYk",
+"Hq2@dF7rVmCx","Qw6!gS5pBnJb","Vk5#mT9fRsAw","Xn3$hY6cLqPz","Bz7@jW4vNtCb",
+"Nr9!fE6xKmYs","Ts3#dS9qHpVe","Ym8$gT4rBsLk","Lx6@mN7fQzAw","Rc5!hW3vKsPb",
+"Jb4#sE8xLtYw","Hq8$dF5rVmCn","Qw9@gS3pBnJk","Vk3!mT6fRsAz","Xn7#hY5cLqPw",
+"Bz5$jW8vNtCs","Nr3@fE4xKmYw","Ts6!dS2qHpVx","Ym5#gT8rBsLb","Lx9$mN6fQzAk",
+"Rc8@hW4vKsPz","Jb6!sE9xLtYn","Hq4#dF7rVmCb","Qw7$gS5pBnJw","Vk4@mT3fRsAe",
+"Xn8!hY9cLqPk","Bz2#jW7vNtCw","Nr7$fE3xKmYx","Ts4@dS6qHpVn","Ym2!gT5rBsLz",
+"Lx7#mN8fQzAw","Rc4$hW2vKsPe","Jb3@sE6xLtYs","Hq6!dF4rVmCw","Qw8#gS7pBnJz",
+"Vk9$mT5fRsAk","Xn6@hY2cLqPn","Bz3!jW8vNtCx","Nr5#fE7xKmYb","Ts9$dS4qHpVw",
+"Ym3@gT6rBsLe","Lx5!mN9fQzAs","Rc6#hW7vKsPw","Jb8$sE5xLtYk","Hq3@dF2rVmCz",
+"Qw5!gS9pBnJe","Vk7#mT8fRsAw","Xn4$hY5cLqPb","Bz9@jW3vNtCe","Nr8!fE9xKmYk",
+"Ts2#dS7qHpVw","Ym9$gT4rBsLx","Lx3@mN5fQzAn","Rc9!hW8vKsPz","Jb2#sE4xLtYw",
+"Hq7$dF9rVmCk","Qw4@gS6pBnJb","Vk5!mT4fRsAz","Xn2#hY8cLqPw","Bz6$jW9vNtCn",
+"Nr4@fE5xKmYs","Ts7!dS8qHpVb","Ym6#gT3rBsLw","Lx8$mN4fQzAk","Rc2@hW6vKsPe",
+"Jb7!sE3xLtYb","Hq5#dF8rVmCw","Qw3$gS4pBnJn","Vk8@mT9fRsAs","Xn5!hY7cLqPe",
+"Bz4#jW5vNtCk","Nr6$fE8xKmYw","Ts5@dS3qHpVx","Ym4!gT7rBsLz","Lx6#mN2fQzAb",
+"Rc5$hW9vKsPw","Jb9@sE4xLtYn","Hq2!dF6rVmCx","Qw9#gS8pBnJw","Vk3$mT7fRsAk",
+"Xn8@hY4cLqPs","Bz7!jW6vNtCb","Nr2#fE3xKmYe","Ts8$dS9qHpVn","Ym7@gT5rBsLk",
+"Lx4!mN8fQzAz","Rc7#hW3vKsPx","Jb5$sE7xLtYw","Hq9@dF5rVmCn","Qw6!gS2pBnJk",
+"Vk4#mT6fRsAw","Xn9$hY3cLqPb","Bz5@jW8vNtCw","Nr9!fE4xKmYk","Ts3#dS6qHpVe",
+"Ym8$gT9rBsLn","Lx2@mN7fQzAs","Rc6!hW5vKsPe","Jb4#sE2xLtYz","Hq8$dF7rVmCb",
+"Qw7@gS9pBnJe","Vk6!mT3fRsAw","Xn3#hY6cLqPk","Bz8$jW4vNtCz","Nr5@fE9xKmYw",
+"Ts4!dS7qHpVk","Ym5#gT8rBsLb","Lx9$mN3fQzAw","Rc8@hW7vKsPb","Jb3!sE9xLtYs",
+"Hq4#dF3rVmCe","Qw2$gS6pBnJw","Vk9@mT4fRsAn","Xn7!hY9cLqPe","Bz3#jW5vNtCw",
+"Nr7$fE6xKmYs","Ts6@dS4qHpVb","Ym3!gT2rBsLx","Lx7#mN9fQzAk","Rc4$hW8vKsPz",
+"Jb6@sE3xLtYw","Hq5!dF9rVmCk","Qw8#gS4pBnJz","Vk2$mT5fRsAb","Xn5@hY8cLqPw",
+"Bz9!jW7vNtCk","Nr3#fE5xKmYw","Ts9$dS8qHpVs","Ym4@gT3rBsLe","Lx5!mN6fQzAn",
+"Rc3#hW4vKsPw","Jb7$sE8xLtYk","Hq6@dF5rVmCz","Qw5!gS7pBnJe","Vk8#mT9fRsAs",
+"Xn4$hY6cLqPz","Bz6@jW3vNtCb","Nr8!fE7xKmYn","Ts2#dS5qHpVw","Ym9$gT8rBsLk",
+"Lx3@mN4fQzAw","Rc9!hW6vKsPe","Jb2#sE7xLtYb","Hq3$dF4rVmCw","Qw4@gS8pBnJk",
+"Vk7!mT2fRsAz","Xn6#hY5cLqPs","Bz4$jW9vNtCe","Nr6@fE3xKmYk","Ts7!dS6qHpVw",
+"Ym6#gT4rBsLz","Lx8$mN7fQzAb","Rc5@hW2vKsPx","Jb9!sE6xLtYn","Hq7#dF8rVmCw",
+"Qw3$gS5pBnJb","Vk5@mT8fRsAw","Xn2!hY3cLqPk","Bz7#jW6vNtCn","Nr4$fE8xKmYb",
+"Ts5@dS9qHpVx","Ym7!gT3rBsLw","Lx4#mN5fQzAs","Rc2$hW9vKsPe","Jb5@sE4xLtYw",
+"Hq8!dF6rVmCx","Qw9#gS3pBnJz","Vk3$mT7fRsAk","Xn8@hY6cLqPb","Bz5!jW4vNtCw",
+"Nr9#fE7xKmYs","Ts3$dS5qHpVn","Ym2@gT9rBsLx","Lx9!mN8fQzAw","Rc7#hW5vKsPb",
+"Jb4$sE3xLtYz","Hq2@dF8rVmCn","Qw6!gS9pBnJe","Vk4#mT5fRsAw","Xn9$hY7cLqPn",
+"Bz3@jW8vNtCk","Nr7!fE4xKmYe","Ts8#dS6qHpVw","Ym5$gT7rBsLb","Lx6@mN3fQzAz",
+"Rc8!hW9vKsPw","Jb7#sE5xLtYk","Hq5$dF3rVmCb","Qw8@gS7pBnJn","Vk9!mT6fRsAs",
+"Xn3#hY4cLqPe","Bz8$jW7vNtCw","Nr5@fE6xKmYx","Ts4!dS3qHpVk","Ym8#gT5rBsLn",
+"Lx2$mN9fQzAk","Rc4@hW7vKsPz","Jb8!sE9xLtYw","Hq6#dF5rVmCe","Qw3$gS8pBnJw",
+"Vk7@mT3fRsAk","Xn5!hY9cLqPb","Bz2#jW6vNtCz","Nr6$fE4xKmYw","Ts6@dS8qHpVb",
+"Ym3!gT6rBsLw","Lx7#mN5fQzAs","Rc3$hW8vKsPe","Jb6@sE7xLtYb","Hq4!dF9rVmCw",
+"Qw7#gS4pBnJk","Vk5$mT2fRsAz","Xn7@hY8cLqPw","Bz4!jW3vNtCs","Nr2#fE9xKmYk",
+"Ts9$dS7qHpVe","Ym4@gT8rBsLx","Lx5!mN4fQzAn","Rc6#hW3vKsPw","Jb3$sE8xLtYz",
+"Hq9@dF6rVmCk","Qw5!gS3pBnJb","Vk8#mT7fRsAw","Xn4$hY5cLqPs","Bz9@jW8vNtCe",
+"Nr3!fE6xKmYs","Ts7#dS4qHpVw","Ym9$gT3rBsLk","Lx3@mN7fQzAw","Rc9!hW5vKsPb",
+"Jb2#sE4xLtYw","Hq7$dF8rVmCz","Qw4@gS9pBnJn","Vk6!mT4fRsAe","Xn8#hY3cLqPk",
+"Bz6$jW9vNtCb","Nr8@fE5xKmYw","Ts2!dS8qHpVx","Ym6#gT4rBsLz","Lx8$mN6fQzAk",
+"Rc7@hW4vKsPe","Jb5!sE3xLtYn","Hq3#dF7rVmCw","Qw9$gS5pBnJk","Vk2@mT9fRsAs",
+"Xn6!hY4cLqPe","Bz3#jW7vNtCw","Nr4$fE8xKmYb","Ts5@dS6qHpVn","Ym7!gT9rBsLw",
+"Lx4#mN3fQzAb","Rc5$hW7vKsPz","Jb9@sE5xLtYk","Hq2!dF4rVmCx","Qw8#gS6pBnJw",
+"Vk3$mT8fRsAk","Xn2@hY7cLqPz","Bz7!jW5vNtCn","Nr5#fE3xKmYw","Ts8$dS9qHpVb",
+"Ym5@gT7rBsLx","Lx9!mN5fQzAs","Rc8#hW6vKsPw","Jb4$sE8xLtYs","Hq8@dF3rVmCb",
+"Qw6!gS7pBnJe","Vk5#mT6fRsAw","Xn9$hY5cLqPb","Bz4@jW3vNtCk","Nr9!fE7xKmYe",
+"Ts3#dS4qHpVw","Ym2$gT8rBsLn","Lx7@mN9fQzAz","Rc2!hW3vKsPe","Jb7#sE6xLtYw",
+"Hq5$dF9rVmCn","Qw3@gS4pBnJk","Vk9!mT7fRsAb","Xn4#hY8cLqPw","Bz8$jW6vNtCx",
+"Nr6@fE4xKmYs","Ts4!dS7qHpVe","Ym9#gT5rBsLk","Lx6$mN8fQzAw","Rc4@hW9vKsPx",
+"Jb3!sE5xLtYb","Hq6#dF7rVmCw","Qw7$gS3pBnJz","Vk4@mT5fRsAw","Xn7!hY9cLqPn",
+"Bz5#jW4vNtCe","Nr7$fE9xKmYk","Ts6@dS3qHpVs","Ym3!gT4rBsLb","Lx5#mN7fQzAk"
+]);
+
+function login() {
+  const val = document.getElementById("pwInput").value.trim();
+  if (PASSWORDS.has(val)) {
+    document.getElementById("loginScreen").style.display = "none";
+    document.getElementById("mainScreen").style.display = "block";
+  } else {
+    document.getElementById("loginErr").textContent = "Invalid password. Access denied.";
+  }
+}
+
+function togglePw() {
+  const inp = document.getElementById("pwInput");
+  const btn = document.querySelector(".pw-toggle");
+  if (inp.type === "password") { inp.type = "text"; btn.textContent = "HIDE"; }
+  else { inp.type = "password"; btn.textContent = "SHOW"; }
+}
+
+const inp = document.getElementById("barcodeInput");
+const countEl = document.getElementById("charCount");
+const errEl = document.getElementById("errMsg");
+const genBtn = document.getElementById("genBtn");
+let generatedBarcodes = [];
+
+inp.addEventListener("input", () => {
+  inp.value = inp.value.replace(/\D/g,"").slice(0,13);
+  countEl.textContent = inp.value.length;
+  genBtn.classList.toggle("active", inp.value.length === 13);
+  document.getElementById("results").style.display = "none";
+  errEl.textContent = "";
+});
+
+function ean13Check(d12) {
+  let s = 0;
+  for (let i = 0; i < 12; i++) s += parseInt(d12[i]) * (i % 2 === 0 ? 1 : 3);
+  return (10 - (s % 10)) % 10;
+}
+
+function buildBarcodes(base) {
+  const res = [];
+  for (let i = 1; i <= 9; i++) {
+    const raw = ("91" + base + "000000" + i).slice(0, 12);
+    res.push(raw + ean13Check(raw));
+  }
+  return res;
+}
+
+function encodeEAN13(bc) {
+  const L=["0001101","0011001","0010011","0111101","0100011","0110001","0101111","0111011","0110111","0001011"];
+  const G=["0100111","0110011","0011011","0100001","0011101","0111001","0000101","0010001","0001001","0010111"];
+  const R=["1110010","1100110","1101100","1000010","1011100","1001110","1010000","1000100","1001000","1110100"];
+  const P=["LLLLLL","LLGLGG","LLGGLG","LLGGGL","LGLLGG","LGGLLG","LGGGLL","LGLGLG","LGLGGL","LGGLGL"];
+  const d = bc.split("").map(Number);
+  const p = P[d[0]];
+  let bits = "101";
+  for (let i = 0; i < 6; i++) bits += (p[i]==="L"?L:G)[d[i+1]];
+  bits += "01010";
+  for (let i = 7; i < 13; i++) bits += R[d[i]];
+  bits += "101";
+  return bits;
+}
+
+function drawBarcode(canvas, bc, w, h) {
+  const ctx = canvas.getContext("2d");
+  canvas.width = w; canvas.height = h;
+  const bits = encodeEAN13(bc);
+  const bw = (w - 20) / bits.length;
+  ctx.fillStyle = "#fff"; ctx.fillRect(0,0,w,h);
+  for (let i = 0; i < bits.length; i++) {
+    if (bits[i]==="1") { ctx.fillStyle="#000"; ctx.fillRect(10+i*bw,4,bw,h-22); }
+  }
+  ctx.fillStyle="#000"; ctx.font="10px monospace";
+  ctx.textAlign="left"; ctx.fillText(bc[0],1,h-4);
+  ctx.textAlign="center";
+  ctx.fillText(bc.slice(1,7),10+bw*27,h-4);
+  ctx.fillText(bc.slice(7,13),10+bw*69,h-4);
+}
+
+function generate() {
+  const base = inp.value.replace(/\D/g,"");
+  if (base.length !== 13) { errEl.textContent = "Please enter exactly 13 digits."; return; }
+  errEl.textContent = "";
+  generatedBarcodes = buildBarcodes(base);
+  const grid = document.getElementById("bcGrid");
+  grid.innerHTML = "";
+  generatedBarcodes.forEach((bc, i) => {
+    const card = document.createElement("div"); card.className="bc-card";
+    const num = document.createElement("div"); num.className="bc-num"; num.textContent="#"+(i+1);
+    const canvas = document.createElement("canvas");
+    drawBarcode(canvas,bc,140,60); canvas.style.borderRadius="6px";
+    const code = document.createElement("div"); code.className="bc-code"; code.textContent=bc;
+    card.append(num,canvas,code); grid.appendChild(card);
+  });
+  document.getElementById("results").style.display="block";
+}
+
+function downloadAll() {
+  const pad=20,bw=280,bh=90,cols=3;
+  const rows=Math.ceil(generatedBarcodes.length/cols);
+  const sheet=document.createElement("canvas");
+  sheet.width=cols*(bw+pad)+pad; sheet.height=rows*(bh+pad)+pad+30;
+  const ctx=sheet.getContext("2d");
+  ctx.fillStyle="#1a1210"; ctx.fillRect(0,0,sheet.width,sheet.height);
+  ctx.fillStyle="#f0e8e0"; ctx.font="bold 14px monospace"; ctx.textAlign="center";
+  ctx.fillText("Sains Method – Generated Barcodes",sheet.width/2,20);
+  generatedBarcodes.forEach((bc,idx)=>{
+    const tmp=document.createElement("canvas");
+    drawBarcode(tmp,bc,bw,bh);
+    const col=idx%cols,row=Math.floor(idx/cols);
+    const x=pad+col*(bw+pad),y=30+pad+row*(bh+pad);
+    ctx.drawImage(tmp,x,y);
+    ctx.fillStyle="#aaa"; ctx.font="9px monospace"; ctx.textAlign="left";
+    ctx.fillText(`#${idx+1}: ${bc}`,x,y+bh+11);
+  });
+  const a=document.createElement("a");
+  a.download="sains_method_barcodes.png"; a.href=sheet.toDataURL("image/png"); a.click();
+}
+</script>
+</body>
+</html>
